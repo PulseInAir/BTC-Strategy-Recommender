@@ -6,5 +6,8 @@
   "scripts": {
     "dev": "echo Open index.html in a browser, or use: npx serve .",
     "deploy": "echo Push to GitHub; Vercel auto-deploys"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
   }
 }
