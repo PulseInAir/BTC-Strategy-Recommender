@@ -1,0 +1,313 @@
+/* ============ Landing page CSS ============ */
+
+body.landing { background: #000; overflow-x: hidden; }
+body.landing .topbar { background: transparent; backdrop-filter: blur(10px); border-bottom: 0; }
+.landing-topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.land-nav { display: flex; align-items: center; gap: 22px; }
+.land-nav a { color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; opacity: .85; }
+.land-nav a:hover { opacity: 1; color: var(--accent); }
+.brand-link { display: block; }
+
+/* ---------- Hero (full-viewport, video 1) ---------- */
+.hero-section, .how-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden;
+  padding: 80px 24px 120px;
+}
+.hero-video, .how-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  z-index: 0;
+}
+.hero-vignette, .how-vignette {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 100%),
+    linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 25%, rgba(0,0,0,0.45) 75%, rgba(0,0,0,0.85) 100%);
+  pointer-events: none;
+}
+
+.hero-inner, .how-inner, .features-inner {
+  position: relative; z-index: 2;
+  text-align: center;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.hero-title, .hero-sub, .hero-cta, .hero-stats,
+.how-title, .features-title, .feature, .how-card {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.hero-title.visible, .hero-sub.visible, .hero-cta.visible, .hero-stats.visible,
+.how-title.visible, .features-title.visible, .feature.visible, .how-card.visible {
+  opacity: 1; transform: translateY(0);
+}
+
+.hero-title {
+  font-size: clamp(40px, 7vw, 84px);
+  line-height: 1.05; font-weight: 800;
+  margin: 30px 0 18px;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+  letter-spacing: -1px;
+}
+.grad { background: linear-gradient(90deg, var(--accent), var(--accent-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-sub {
+  font-size: clamp(15px, 1.6vw, 19px);
+  color: rgba(230, 240, 250, 0.85);
+  max-width: 720px; margin: 0 auto 36px;
+  line-height: 1.6;
+}
+.hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn.xl { padding: 16px 28px; font-size: 15px; border-radius: 12px; }
+.hero-stats {
+  display: flex; gap: 50px; justify-content: center; margin-top: 50px; flex-wrap: wrap;
+}
+.hero-stats > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hero-stats b {
+  font-size: 38px; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-stats span { font-size: 11px; color: rgba(230,240,250,0.6); text-transform: uppercase; letter-spacing: 1px; }
+
+.scroll-cue {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  z-index: 3; width: 28px; height: 44px; border: 2px solid rgba(255,255,255,0.5);
+  border-radius: 14px; display: grid; place-items: start center; padding-top: 8px;
+  cursor: pointer;
+}
+.scroll-cue span {
+  display: block; width: 4px; height: 8px; background: white; border-radius: 2px;
+  animation: scroll-bob 1.6s ease-in-out infinite;
+}
+@keyframes scroll-bob {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(14px); opacity: 0.2; }
+}
+
+/* ---------- 3D icon stage ---------- */
+.icon-stage {
+  position: relative;
+  height: 180px; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 60px;
+  perspective: 800px;
+  margin-bottom: 12px;
+}
+.icon-stage.small { height: 120px; gap: 0; margin-bottom: 24px; }
+.ico { transform-style: preserve-3d; }
+
+/* 3D Bitcoin cube */
+.ico-bitcoin {
+  width: 80px; height: 80px;
+  position: relative;
+  animation: float-rot 8s ease-in-out infinite;
+  filter: drop-shadow(0 8px 20px rgba(247,147,26,0.5));
+}
+.ico-bitcoin .face {
+  position: absolute; width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--accent), #ffb84d);
+  display: grid; place-items: center;
+  font-size: 38px; font-weight: 900; color: #1a1100;
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+  border-radius: 8px;
+}
+.ico-bitcoin .face.front  { transform: translateZ(40px); }
+.ico-bitcoin .face.back   { transform: translateZ(-40px) rotateY(180deg); }
+.ico-bitcoin .face.right  { transform: rotateY(90deg) translateZ(40px); background: linear-gradient(135deg, #d97706, var(--accent)); }
+.ico-bitcoin .face.left   { transform: rotateY(-90deg) translateZ(40px); background: linear-gradient(135deg, #b45309, #d97706); }
+.ico-bitcoin .face.top    { transform: rotateX(90deg) translateZ(40px); background: linear-gradient(135deg, #ffd166, #ffb84d); }
+.ico-bitcoin .face.bottom { transform: rotateX(-90deg) translateZ(40px); background: linear-gradient(135deg, #92400e, #b45309); }
+
+@keyframes float-rot {
+  0%   { transform: translateY(0) rotateX(-15deg) rotateY(0); }
+  50%  { transform: translateY(-12px) rotateX(-15deg) rotateY(180deg); }
+  100% { transform: translateY(0) rotateX(-15deg) rotateY(360deg); }
+}
+
+/* Orbit icon */
+.ico-orbit {
+  position: relative; width: 100px; height: 100px;
+  display: grid; place-items: center;
+  animation: spin-y 12s linear infinite;
+}
+@keyframes spin-y { to { transform: rotateY(360deg); } }
+.orbit-ring {
+  position: absolute; inset: 8px; border: 2px solid rgba(88,166,255,0.5);
+  border-radius: 50%; box-shadow: 0 0 22px rgba(88,166,255,0.4);
+  transform: rotateX(70deg);
+}
+.orbit-dot {
+  position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent-2); box-shadow: 0 0 14px var(--accent-2);
+}
+.orbit-dot.d1 { top: 12px; left: 50%; margin-left: -6px; }
+.orbit-dot.d2 { top: 50%; right: 12px; margin-top: -6px; background: var(--accent-3); box-shadow: 0 0 14px var(--accent-3); }
+.orbit-dot.d3 { bottom: 12px; left: 50%; margin-left: -6px; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+
+/* Bar chart icon */
+.ico-bar {
+  display: flex; gap: 6px; align-items: end; height: 80px;
+  animation: float-up 5s ease-in-out infinite;
+}
+@keyframes float-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.ico-bar .bar {
+  width: 14px; background: linear-gradient(180deg, var(--accent-3), var(--accent-2));
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 0 14px rgba(180,108,255,0.45);
+  animation: bar-pulse 2.4s ease-in-out infinite;
+}
+.ico-bar .bar:nth-child(1) { height: 30%; animation-delay: 0s; }
+.ico-bar .bar:nth-child(2) { height: 60%; animation-delay: 0.3s; }
+.ico-bar .bar:nth-child(3) { height: 45%; animation-delay: 0.6s; }
+.ico-bar .bar:nth-child(4) { height: 80%; animation-delay: 0.9s; }
+@keyframes bar-pulse {
+  0%, 100% { transform: scaleY(1); filter: brightness(1); }
+  50% { transform: scaleY(1.15); filter: brightness(1.4); }
+}
+
+/* Prism icon (used in section 2) */
+.ico-prism {
+  width: 90px; height: 90px; position: relative;
+  animation: spin-prism 10s linear infinite;
+  filter: drop-shadow(0 8px 22px rgba(180,108,255,0.5));
+}
+.ico-prism .face {
+  position: absolute; width: 90px; height: 90px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+  border: 1px solid rgba(255,255,255,0.25);
+  opacity: 0.85;
+}
+.ico-prism .face.front  { transform: translateZ(45px); }
+.ico-prism .face.back   { transform: translateZ(-45px) rotateY(180deg); }
+.ico-prism .face.right  { transform: rotateY(90deg) translateZ(45px); background: linear-gradient(135deg, var(--accent-3), var(--accent)); }
+.ico-prism .face.left   { transform: rotateY(-90deg) translateZ(45px); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.ico-prism .face.top    { transform: rotateX(90deg) translateZ(45px); background: linear-gradient(135deg, #fff, var(--accent-2)); }
+.ico-prism .face.bottom { transform: rotateX(-90deg) translateZ(45px); background: linear-gradient(135deg, var(--accent-3), #1a1130); }
+
+@keyframes spin-prism {
+  0% { transform: rotateX(-25deg) rotateY(0); }
+  100% { transform: rotateX(-25deg) rotateY(360deg); }
+}
+
+/* Logo 3D treatment shared on tool page */
+.logo-3d {
+  transform-style: preserve-3d;
+  animation: tilt 6s ease-in-out infinite;
+}
+@keyframes tilt {
+  0%, 100% { transform: rotateY(0) rotateX(0); }
+  25% { transform: rotateY(15deg) rotateX(-5deg); }
+  50% { transform: rotateY(0) rotateX(0); }
+  75% { transform: rotateY(-15deg) rotateX(5deg); }
+}
+
+/* ---------- Section 2 (How it works) ---------- */
+.how-title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 800; margin: 0 0 8px;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.6);
+}
+.how-sub {
+  color: rgba(230,240,250,0.8);
+  font-size: 16px; margin: 0 0 40px;
+}
+.how-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  max-width: 980px; margin: 0 auto 40px;
+}
+@media (max-width: 820px) { .how-grid { grid-template-columns: 1fr; } }
+.how-card {
+  background: rgba(15, 22, 50, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 28px 22px;
+  text-align: left;
+  transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.how-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 40px rgba(247,147,26,0.25);
+}
+.how-num {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center; margin-bottom: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  font-size: 17px; font-weight: 800; color: white;
+  box-shadow: 0 6px 18px rgba(247,147,26,0.4);
+}
+.how-card h3 { margin: 0 0 8px; font-size: 17px; }
+.how-card p { color: rgba(230,240,250,0.7); font-size: 13.5px; line-height: 1.6; margin: 0; }
+
+.how-cta { margin-top: 8px; }
+
+/* ---------- Section 3 (Features) ---------- */
+.features-section {
+  position: relative;
+  background: linear-gradient(180deg, #000 0%, #06091a 30%, #0b1130 100%);
+  padding: 100px 24px 120px;
+}
+.features-title {
+  font-size: clamp(30px, 4.5vw, 52px);
+  font-weight: 800; text-align: center; margin: 0 0 60px;
+  letter-spacing: -0.5px;
+}
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  max-width: 1100px; margin: 0 auto 60px;
+}
+@media (max-width: 980px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .features-grid { grid-template-columns: 1fr; } }
+.feature {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px; padding: 26px 22px;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 40px rgba(247,147,26,0.18);
+}
+.f-ico {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: grid; place-items: center; margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(247,147,26,0.18), rgba(180,108,255,0.18));
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--accent);
+}
+.f-ico svg { width: 24px; height: 24px; }
+.feature h3 { margin: 0 0 8px; font-size: 16px; }
+.feature p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; }
+
+.features-cta { text-align: center; }
+
+.landing-footer {
+  background: #000;
+  color: rgba(230,240,250,0.5);
+  padding: 30px; text-align: center; font-size: 11.5px;
+}
+
+/* ---------- Mobile tweaks ---------- */
+@media (max-width: 720px) {
+  .icon-stage { height: 140px; gap: 30px; }
+  .ico-bitcoin { width: 60px; height: 60px; }
+  .ico-bitcoin .face { width: 60px; height: 60px; font-size: 28px; }
+  .ico-bitcoin .face.front { transform: translateZ(30px); }
+  .ico-bitcoin .face.back { transform: translateZ(-30px) rotateY(180deg); }
+  .ico-bitcoin .face.right { transform: rotateY(90deg) translateZ(30px); }
+  .ico-bitcoin .face.left { transform: rotateY(-90deg) translateZ(30px); }
+  .ico-bitcoin .face.top { transform: rotateX(90deg) translateZ(30px); }
+  .ico-bitcoin .face.bottom { transform: rotateX(-90deg) translateZ(30px); }
+  .ico-orbit { width: 80px; height: 80px; }
+  .ico-bar { height: 60px; }
+  .land-nav { gap: 12px; }
+  .land-nav a:not(.btn) { display: none; }
+  .hero-stats { gap: 26px; }
+}

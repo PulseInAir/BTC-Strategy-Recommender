@@ -1,0 +1,10 @@
+{
+  "name": "cryptoptions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BTC options strategy analyzer for Delta Exchange India and Deribit",
+  "scripts": {
+    "dev": "echo Open index.html in a browser, or use: npx serve .",
+    "deploy": "echo Push to GitHub; Vercel auto-deploys"
+  }
+}

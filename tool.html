@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="CryptOptions — BTC options strategy analyzer for Delta Exchange India" />
+<title>CryptOptions · BTC Options Strategy Recommender</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<!-- Background video layer -->
+<div class="bg-layer">
+  <video autoplay muted loop playsinline poster="" id="bgVideo">
+    <source src="v2.mp4" type="video/mp4" />
+  </video>
+  <div class="bg-overlay"></div>
+</div>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="brand">
+    <a href="index.html" class="brand-link" title="Back to home">
+      <div class="logo logo-3d">⟁</div>
+    </a>
+    <div>
+      <h1>Crypt<span>Options</span></h1>
+      <div class="sub">BTC Options · Strategy Recommender</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <div class="seg" role="tablist" aria-label="Venue">
+      <button class="seg-btn active" data-venue="delta" title="Delta Exchange India">Delta</button>
+      <button class="seg-btn" data-venue="deribit" title="Deribit">Deribit</button>
+    </div>
+    <div class="seg" role="tablist" aria-label="Currency">
+      <button class="seg-btn active" data-ccy="USD">USD</button>
+      <button class="seg-btn" data-ccy="INR">INR</button>
+      <button class="seg-btn" data-ccy="BTC">BTC</button>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Toggle theme">
+      <span class="theme-ico"></span>
+    </button>
+  </div>
+</header>
+
+<main class="dashboard">
+
+  <!-- LEFT: Inputs panel -->
+  <aside class="left-panel" id="leftPanel">
+    <div class="panel-card glow">
+      <div class="panel-head">
+        <h2>Inputs</h2>
+        <button class="btn ghost sm" id="btnAutoFetch" title="Pull DVOL, spot, IV from Deribit public API + INR rate">⤓ Auto-fetch</button>
+      </div>
+      <div class="autostatus" id="autoStatus" hidden></div>
+
+      <details class="acc" open>
+        <summary><span class="acc-num">1</span> Essentials <span class="acc-tag req">required</span></summary>
+        <div class="grid">
+          <div class="field">
+            <label><b>Date</b><sup class="hlp" data-tip="Used to compute days-to-expiry. Defaults to today UTC.">?</sup></label>
+            <input type="date" id="i_date" />
+          </div>
+          <div class="field">
+            <label><b>BTC spot</b> (USD)<sup class="hlp" data-tip="Use Deribit BTC index for accuracy. Auto-fetch fills this.">?</sup>
+              <a class="src" href="https://www.deribit.com/" target="_blank" rel="noopener">deribit ↗</a>
+            </label>
+            <input type="number" id="i_spot" step="1" placeholder="e.g. 96500" />
+          </div>
+          <div class="field">
+            <label><b>DVOL</b><sup class="hlp" data-tip="Deribit volatility index. 30-day forward IV for BTC.">?</sup>
+              <a class="src" href="https://www.deribit.com/statistics/BTC/volatility-index" target="_blank" rel="noopener">deribit ↗</a>
+            </label>
+            <input type="number" id="i_dvol" step="0.1" placeholder="e.g. 48.5" />
+            <div class="dvol-gauge" id="dvolGauge" hidden>
+              <div class="dg-bar"><div class="dg-fill" id="dgFill"></div></div>
+              <div class="dg-labels"><span>35</span><span>55</span><span>85</span><span>135</span></div>
+              <div class="dg-text" id="dgText">—</div>
+            </div>
+          </div>
+          <div class="field">
+            <label><b>Product</b><sup class="hlp" data-tip="Inverse: BTC-margined (legacy Deribit). Linear: USDC/USDT-margined (Delta + new Deribit). Affects PnL math.">?</sup></label>
+            <select id="i_product">
+              <option value="linear">Linear (USDT/USDC settled)</option>
+              <option value="inverse">Inverse (BTC settled)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><b>Portfolio value</b> (USD)<sup class="hlp" data-tip="Used for 2% per-trade sizing.">?</sup></label>
+            <input type="number" id="i_pv" step="100" placeholder="e.g. 25000" />
+          </div>
+          <div class="field">
+            <label>USD/INR rate<sup class="hlp" data-tip="Delta uses ~85 INR/USD as their internal book rate.">?</sup></label>
+            <input type="number" id="i_inr" step="0.01" value="85" />
+          </div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary><span class="acc-num">2</span> Volatility context <span class="acc-tag rec">recommended</span></summary>
+        <div class="grid">
+          <div class="field">
+            <label>7D Realized Vol (%)<sup class="hlp" data-tip="Annualized stdev of last 7 daily log returns × √365. Auto-fetched from CoinGecko.">?</sup>
+              <a class="src" href="#" id="src_rv">auto-calc ⚡</a>
+            </label>
+            <input type="number" id="i_rv7" step="0.1" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>30D Realized Vol (%)<sup class="hlp" data-tip="Annualized stdev of last 30 daily log returns × √365. Required for VRP.">?</sup>
+              <a class="src" href="#" id="src_rv2">auto-calc ⚡</a>
+            </label>
+            <input type="number" id="i_rv30" step="0.1" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>90D Realized Vol (%)<sup class="hlp" data-tip="Annualized stdev of last 90 daily log returns × √365.">?</sup>
+              <a class="src" href="#" id="src_rv3">auto-calc ⚡</a>
+            </label>
+            <input type="number" id="i_rv90" step="0.1" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>Front-month ATM IV (%)<sup class="hlp" data-tip="If blank, DVOL is used. Auto-fetch from Deribit.">?</sup></label>
+            <input type="number" id="i_ivf" step="0.1" placeholder="e.g. 44" />
+          </div>
+          <div class="field">
+            <label>Back-month ATM IV (%)<sup class="hlp" data-tip="For term structure (contango / backwardation).">?</sup></label>
+            <input type="number" id="i_ivb" step="0.1" placeholder="e.g. 50" />
+          </div>
+          <div class="field">
+            <label>ATM straddle (USD)<sup class="hlp" data-tip="Best market-implied move. straddle × 0.85 ≈ expected move.">?</sup></label>
+            <input type="number" id="i_straddle" step="10" placeholder="optional" />
+          </div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary><span class="acc-num">3</span> Sentiment &amp; positioning <span class="acc-tag rec">recommended</span></summary>
+        <div class="grid">
+          <div class="field">
+            <label>25Δ Risk Reversal<sup class="hlp" data-tip="Call IV − Put IV (vol points). Negative = puts richer (fear).">?</sup>
+              <a class="src" href="https://www.theblock.co/data/crypto-markets/options/btc-option-skew-delta-25" target="_blank" rel="noopener">theblock ↗</a>
+            </label>
+            <input type="number" id="i_rr" step="0.1" placeholder="e.g. -4.5" />
+          </div>
+          <div class="field">
+            <label>Funding rate (8h, %)<sup class="hlp" data-tip="Perp funding. Positive = longs paying. Auto-fetched from Deribit BTC-PERPETUAL.">?</sup>
+              <a class="src" href="https://www.coinglass.com/FundingRate" target="_blank" rel="noopener">coinglass ↗</a>
+            </label>
+            <input type="number" id="i_funding" step="0.001" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>Call OI ($M)<sup class="hlp" data-tip="Total dollar notional of open call contracts. Auto-fetched from Deribit.">?</sup></label>
+            <input type="number" id="i_calloi" step="1" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>Put OI ($M)<sup class="hlp" data-tip="Total dollar notional of open put contracts. Auto-fetched from Deribit.">?</sup></label>
+            <input type="number" id="i_putoi" step="1" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>Max Pain (USD)<sup class="hlp" data-tip="Strike where total option-buyer payoff is minimized. Computed from Deribit OI for nearest 7-45 DTE expiry.">?</sup>
+              <a class="src" href="https://www.deribit.com/statistics/BTC/max-pain" target="_blank" rel="noopener">deribit ↗</a>
+            </label>
+            <input type="number" id="i_mp" step="500" placeholder="auto-fetch fills this" />
+          </div>
+          <div class="field">
+            <label>Dealer gamma regime<sup class="hlp" data-tip="Derived from the two largest-OI strikes. Spot inside the band → POSITIVE (pinning). Outside → NEGATIVE (squeeze risk).">?</sup>
+              <a class="src" href="https://cryptogamma.io/" target="_blank" rel="noopener">cryptogamma ↗</a>
+            </label>
+            <select id="i_gex">
+              <option value="">— unknown —</option>
+              <option value="positive">Positive</option>
+              <option value="negative">Negative</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary><span class="acc-num">4</span> Context &amp; catalysts <span class="acc-tag opt">optional</span></summary>
+        <div class="grid">
+          <div class="field">
+            <label>Trend</label>
+            <select id="i_trend">
+              <option value="sideways">Sideways</option>
+              <option value="bullish">Bullish</option>
+              <option value="bearish">Bearish</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Macro events before expiry<sup class="hlp" data-tip="Fed, CPI, NFP, ETF flows, hard forks, unlocks.">?</sup></label>
+            <input type="number" id="i_events" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>Key support (USD)</label>
+            <input type="number" id="i_supp" step="100" placeholder="optional" />
+          </div>
+          <div class="field">
+            <label>Key resistance (USD)</label>
+            <input type="number" id="i_res" step="100" placeholder="optional" />
+          </div>
+        </div>
+      </details>
+
+      <div class="cta-row">
+        <button class="btn ghost sm" id="btnLoadYesterday">Load yesterday</button>
+        <button class="btn primary glow-btn" id="btnGenerate">⚡ Generate Recommendation</button>
+      </div>
+      <div class="warn-strip" id="inputWarn" hidden></div>
+    </div>
+
+    <details class="panel-card subtle">
+      <summary><b>Reference panel</b> — DVOL bands &amp; DTE rules</summary>
+      <div class="ref-grid">
+        <div>
+          <h4>DVOL bands</h4>
+          <table class="ref-table">
+            <tr><td>&lt; 35</td><td>Extreme low — buy vol</td></tr>
+            <tr><td>35–45</td><td>Low — lean buy vol</td></tr>
+            <tr><td>45–55</td><td>Below avg — neutral</td></tr>
+            <tr><td>55–70</td><td>Average — neutral</td></tr>
+            <tr><td>70–85</td><td>Elevated — lean sell vol</td></tr>
+            <tr><td>85–105</td><td>High — sell vol</td></tr>
+            <tr><td>105–135</td><td>Very high — sell vol</td></tr>
+            <tr><td>&gt; 135</td><td>Extreme — sell vol w/ caution</td></tr>
+          </table>
+        </div>
+        <div>
+          <h4>DTE rules</h4>
+          <table class="ref-table">
+            <tr><td>0–7</td><td>Gamma zone. Defined-risk only, half size.</td></tr>
+            <tr><td>8–21</td><td>Vertical credit/debit spreads.</td></tr>
+            <tr><td>22–35</td><td>Sweet spot. Iron condor 22Δ shorts.</td></tr>
+            <tr><td>36–60</td><td>Wider condor 18Δ shorts.</td></tr>
+            <tr><td>61–120</td><td>Long-dated. 10Δ wide condor / 25Δ longs.</td></tr>
+            <tr><td>&gt; 120</td><td>LEAPS-like. Hedging only.</td></tr>
+          </table>
+          <p class="hint">tastytrade 45/21 rule: enter ~45 DTE, manage at 21 DTE or 50% max profit.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel-card subtle">
+      <summary><b>Daily checklist</b> <span class="muted" id="checklistProgress"></span></summary>
+      <ol class="checklist" id="dailyChecklist">
+        <li data-check="data"><input type="checkbox" /> Pulled DVOL and BTC spot.</li>
+        <li data-check="rv"><input type="checkbox" /> Checked 7D and 30D realized vol.</li>
+        <li data-check="skew"><input type="checkbox" /> Read 25Δ risk reversal.</li>
+        <li data-check="gex"><input type="checkbox" /> Confirmed dealer gamma regime.</li>
+        <li data-check="events"><input type="checkbox" /> Listed events before expiry.</li>
+        <li data-check="size"><input type="checkbox" /> Set position size = 2% of portfolio.</li>
+        <li data-check="exits"><input type="checkbox" /> Wrote down 50% profit + 21 DTE exits.</li>
+      </ol>
+    </details>
+  </aside>
+
+  <!-- RIGHT: Results -->
+  <section class="right-panel" id="rightPanel">
+    <div class="hero-empty" id="heroEmpty">
+      <div class="hero-glow"></div>
+      <h2>Ready when you are</h2>
+      <p>Fill the essentials on the left or hit <b>Auto-fetch</b>, then <b>Generate</b>. You'll get one clean recommendation here.</p>
+      <ul class="hero-bullets">
+        <li>Strikes snapped to nearest listed contract</li>
+        <li>Premiums via Black-Scholes (model est. ±15%)</li>
+        <li>POP, R:R, sizing, exits, all spelled out</li>
+        <li>Saved to journal automatically</li>
+      </ul>
+    </div>
+
+    <div id="dtePickerWrap" hidden></div>
+    <div id="heroResult" hidden></div>
+    <div id="postExpiryBanner" hidden></div>
+
+    <details class="panel-card subtle" id="comparisonWrap" hidden>
+      <summary><b>All expiry candidates</b></summary>
+      <div id="comparisonTable"></div>
+    </details>
+
+    <details class="panel-card subtle" id="chartWrap" hidden>
+      <summary><b>P&amp;L chart</b> · <span class="muted">at-expiry vs mark-to-market</span></summary>
+      <div class="chart-controls">
+        <div class="seg" role="tablist">
+          <button class="seg-btn active" data-mode="expiry">At expiry</button>
+          <button class="seg-btn" data-mode="mtm">Mark-to-market</button>
+        </div>
+        <div class="mtm-controls" id="mtmControls" hidden>
+          <label>Days from now: <input type="range" id="mtmDays" min="0" max="60" value="0" /> <span id="mtmDaysVal">0</span></label>
+          <label>IV shift: <input type="range" id="mtmIv" min="-30" max="30" value="0" /> <span id="mtmIvVal">0</span> pts</label>
+        </div>
+      </div>
+      <canvas id="pnlChart" width="800" height="320"></canvas>
+      <div class="chart-readout" id="chartReadout"></div>
+    </details>
+
+    <details class="panel-card subtle" id="stepsWrap" hidden>
+      <summary><b>Show calculation steps</b></summary>
+      <div id="stepsBody" class="steps-body"></div>
+    </details>
+
+    <details class="panel-card subtle" id="journalWrap">
+      <summary><b>Trade journal</b> <span class="muted" id="journalCount"></span></summary>
+      <div id="journalBody"></div>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  CryptOptions · v0.1 · Quantitative analysis output, not financial advice.
+  All premiums are model estimates with ±15% expected variance. Verify on the venue before execution.
+  Crypto options carry asymmetric tail risk; size accordingly.
+</footer>
+
+<!-- Global tooltip -->
+<div class="tooltip" id="tooltip" hidden></div>
+
+<!-- Scripts (order matters) -->
+<script src="js/engine.js"></script>
+<script src="js/fetchers.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
